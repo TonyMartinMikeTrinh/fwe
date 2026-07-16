@@ -1,0 +1,15 @@
+# Der Projekt-Root ist auf diesem Hosting per URL erreichbar.
+# Sensible Dateien/Ordner NICHT über HTTP ausliefern.
+# RedirectMatch (mod_alias) funktioniert unter Apache 2.2 und 2.4.
+
+# .env (Gemini-Key!) überall sperren
+RedirectMatch 403 /\.env
+
+# Interne Ordner sperren (werden nur serverseitig gebraucht, nie per HTTP)
+RedirectMatch 403 ^/(app|vendor|writable|sql)/
+
+# Root auf die React-App umleiten (saubere URL dank flightmeet-react/.htaccess).
+# Trifft NUR die Startseite "/", nicht /public/, /services/ oder /assets/.
+RedirectMatch 302 ^/$ /flightmeet-react/
+
+# Erreichbar bleiben: /public/ (Hub), /services/*/public/, /flightmeet-react/ (App)

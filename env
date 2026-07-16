@@ -27,6 +27,25 @@
 # app.CSPEnabled = false
 
 #--------------------------------------------------------------------
+# GEMINI (Dynamic-UI-Generierung, /api/generate-ui)
+#--------------------------------------------------------------------
+# Key ausschließlich serverseitig in der (gitignored) .env setzen –
+# nie im Frontend/Build. Ohne Key fällt das Frontend auf die Default-UI zurück.
+# gemini.apiKey =
+# gemini.model  = gemini-flash-latest
+
+#--------------------------------------------------------------------
+# MICROSERVICE-URLS (nur Gateway) – für den Service-Katalog / generate-ui
+#--------------------------------------------------------------------
+# Basis-URL je Domain-Service. Default = gleiche Origin /api/<domain>
+# (Dev via Vite-Proxy). In Prod die echten Service-Document-Roots (+ /api)
+# eintragen, damit generierte Seiten die richtigen dataSource-URLs bekommen:
+# service.flugtreffen.url = https://team18.wi1cm.uni-trier.de/services/flugtreffen/public/api
+# service.nachrichten.url = https://team18.wi1cm.uni-trier.de/services/nachrichten/public/api
+# service.personen.url    = https://team18.wi1cm.uni-trier.de/services/personen/public/api
+# service.umsaetze.url    = https://team18.wi1cm.uni-trier.de/services/umsaetze/public/api
+
+#--------------------------------------------------------------------
 # DATABASE
 #--------------------------------------------------------------------
 

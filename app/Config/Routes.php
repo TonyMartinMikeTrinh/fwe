@@ -61,8 +61,24 @@ $routes->group('admin', static function ($routes) {
     });
 });
 
+// ── Gateway-API: Dynamic-UI-Schicht (Gemini + persistierte UI-Konfiguration) ──
+// Die Domänen (flugtreffen, nachrichten, personen, umsaetze) sind eigene
+// Microservices unter services/* – siehe FLIGHTMEET_PLAN.md.
+$routes->group('api', static function ($routes) {
+    $routes->post('login',          'Api\Auth::login');
+    $routes->get('services',        'Api\GenerateUi::katalog');
+    $routes->post('generate-ui',    'Api\GenerateUi::index');
+    $routes->get('ui-config',       'Api\UiConfig::index');
+    $routes->post('ui-config',      'Api\UiConfig::create');
+    $routes->post('ui-config/reset', 'Api\UiConfig::reset');
+    $routes->delete('ui-config',    'Api\UiConfig::reset');
+});
+
 // Tic-Tac-Toe (aus früherer Aufgabe)
 $routes->get('/tictactoe', 'TicTacToe::index');
 
 // Einmal-Setup für ersten Admin (nach Gebrauch entfernen!)
 $routes->get('setup-admin', 'Setup::admin');
+
+// Einmal-Import des Vorlesungs-Dumps (personen + umsaetze aus sql/fwe.sql)
+$routes->get('setup-fwe', 'Setup::fwe');

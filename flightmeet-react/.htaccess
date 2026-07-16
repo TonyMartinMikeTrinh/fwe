@@ -1,0 +1,19 @@
+# FlightMeet unter /flightmeet-react/ erreichbar machen – ohne /dist/ in der URL.
+# Der Vite-Build liegt in dist/ (base: './', d. h. relative Asset-Pfade).
+# Alles unter /flightmeet-react/ wird intern nach dist/ umgeschrieben, deshalb
+# bleibt die URL sauber: https://.../flightmeet-react/  (Router ergänzt #/).
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /flightmeet-react/
+
+    # Startseite -> SPA-Shell aus dist/
+    RewriteRule ^$ dist/index.html [L]
+
+    # Echte Dateien/Ordner direkt liefern, sonst nach dist/ mappen
+    # (so finden auch ./assets/... aus der index.html ihr Ziel in dist/assets/).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ dist/$1 [L]
+</IfModule>
