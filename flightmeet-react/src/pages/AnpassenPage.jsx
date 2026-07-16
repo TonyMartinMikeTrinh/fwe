@@ -1,20 +1,44 @@
 import { useEffect, useState } from 'react'
-import { generateUi, getServices, resetUiConfig, saveUiConfig } from '../api.js'
+import {
+  aktiviereUi,
+  generateUi,
+  getServices,
+  getUiVerlauf,
+  resetUiConfig,
+  saveUiConfig,
+} from '../api.js'
+
+// "2026-07-16 14:30:00" / "…T…" -> "2026-07-16 14:30"
+function zeit(ts) {
+  return ts ? String(ts).replace('T', ' ').slice(0, 16) : ''
+}
 
 /**
  * Anpassungs-Modus: ein globaler Prompt für die GESAMTE App. Gemini generiert
  * Navigation + Seiten, die serverseitig gespeichert und geräteübergreifend
  * aktiv werden. Fehler/kein Gemini → die Standard-UI bleibt aktiv (Fallback).
+ *
+ * Zusätzlich: der Verlauf früher generierter Oberflächen (aus der DB) lässt sich
+ * auswählen und wieder aktivieren → App wechselt in den Sandbox-/KI-Modus damit.
  */
 export default function AnpassenPage({ onConfigChange }) {
   const [services, setServices] = useState([])
   const [prompt, setPrompt] = useState('')
   const [status, setStatus] = useState({ laedt: false, fehler: null, ok: null })
+  const [verlauf, setVerlauf] = useState([])
+
+  const ladeVerlauf = () =>
+    getUiVerlauf()
+      .then((v) => Array.isArray(v) && setVerlauf(v))
+      .catch(() => {})
 
   useEffect(() => {
     let aktiv = true
     getServices()
       .then((s) => aktiv && Array.isArray(s) && setServices(s))
+      .catch(() => {})
+    getUiVerlauf()
+      .then((v) => aktiv && Array.isArray(v) && setVerlauf(v))
       .catch(() => {})
     return () => {
       aktiv = false
@@ -28,6 +52,7 @@ export default function AnpassenPage({ onConfigChange }) {
       const config = await generateUi(prompt)
       await saveUiConfig(config)
       setStatus({ laedt: false, fehler: null, ok: 'UI generiert und aktiviert.' })
+      ladeVerlauf()
       onConfigChange?.()
     } catch (err) {
       setStatus({ laedt: false, fehler: err.message, ok: null })
@@ -39,6 +64,19 @@ export default function AnpassenPage({ onConfigChange }) {
     try {
       await resetUiConfig()
       setStatus({ laedt: false, fehler: null, ok: 'Auf Standard-UI zurückgesetzt.' })
+      ladeVerlauf()
+      onConfigChange?.()
+    } catch (err) {
+      setStatus({ laedt: false, fehler: err.message, ok: null })
+    }
+  }
+
+  const aktivieren = async (id) => {
+    setStatus({ laedt: true, fehler: null, ok: null })
+    try {
+      await aktiviereUi(id)
+      setStatus({ laedt: false, fehler: null, ok: 'Frühere Oberfläche aktiviert (Sandbox-Modus).' })
+      ladeVerlauf()
       onConfigChange?.()
     } catch (err) {
       setStatus({ laedt: false, fehler: err.message, ok: null })
@@ -101,6 +139,48 @@ export default function AnpassenPage({ onConfigChange }) {
             <li className="list-group-item text-muted">Keine Services geladen.</li>
           )}
         </ul>
+      </div>
+
+      {/* Sandbox-Modus: frühere Oberflächen aus der DB auswählen und aktivieren. */}
+      <div className="col-12">
+        <hr className="my-2" />
+        <h2 className="h5 mb-1">
+          <i className="bi bi-window-stack text-primary"></i> Sandbox-Modus – frühere Oberflächen
+        </h2>
+        <p className="text-muted small">
+          Wähle eine früher generierte UI aus. Beim Aktivieren wechselt die App in
+          den KI-/Sandbox-Modus mit genau dieser Oberfläche.
+        </p>
+
+        {verlauf.length === 0 ? (
+          <p className="text-muted">Noch keine gespeicherten Oberflächen.</p>
+        ) : (
+          <div className="list-group">
+            {verlauf.map((v) => (
+              <div
+                key={v.id}
+                className="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"
+              >
+                <div>
+                  <span className="fw-semibold">
+                    {v.titel && v.titel.length ? v.titel.join(' · ') : `UI #${v.id}`}
+                  </span>
+                  {v.is_active && <span className="badge bg-success ms-2">aktiv</span>}
+                  <div className="small text-muted">
+                    #{v.id} · {v.seiten} Seite(n) · {zeit(v.created_at)}
+                  </div>
+                </div>
+                <button
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={() => aktivieren(v.id)}
+                  disabled={status.laedt || v.is_active}
+                >
+                  {v.is_active ? 'Aktiv' : 'In Sandbox öffnen'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -54,4 +54,24 @@ class UiConfig extends BaseController
 
         return $this->respond(['ok' => true]);
     }
+
+    /**
+     * GET /api/ui-config/verlauf — alle früher gespeicherten UIs (Historie).
+     */
+    public function verlauf()
+    {
+        return $this->respond((new UiConfigModel())->verlauf());
+    }
+
+    /**
+     * POST /api/ui-config/aktiviere/(:num) — eine frühere UI wieder aktivieren.
+     */
+    public function aktiviere($id = null)
+    {
+        if (! (new UiConfigModel())->aktiviere((int) $id)) {
+            return $this->failNotFound('Konfiguration nicht gefunden.');
+        }
+
+        return $this->respond(['ok' => true, 'id' => (int) $id]);
+    }
 }

@@ -13,3 +13,15 @@ RedirectMatch 403 ^/(app|vendor|writable|sql)/
 RedirectMatch 302 ^/$ /flightmeet-react/
 
 # Erreichbar bleiben: /public/ (Hub), /services/*/public/, /flightmeet-react/ (App)
+
+# Einheitliche API-Basis /api/* für externe Apps – interne Rewrites auf die
+# Services (dieselben Pfade wie der Vite-Dev-Proxy, s. vite.config.js).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^api/(flugtreffen.*)$ services/flugtreffen/public/api/$1 [L,QSA]
+    RewriteRule ^api/(nachrichten.*)$ services/nachrichten/public/api/$1 [L,QSA]
+    RewriteRule ^api/(personen.*)$    services/personen/public/api/$1    [L,QSA]
+    RewriteRule ^api/(umsaetze.*)$    services/umsaetze/public/api/$1    [L,QSA]
+    # Rest (login, services, generate-ui, ui-config) -> Gateway
+    RewriteRule ^api/(.*)$            public/api/$1                      [L,QSA]
+</IfModule>

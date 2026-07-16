@@ -110,3 +110,9 @@ export const saveUiConfig = (config) =>
 
 export const resetUiConfig = () =>
   request(base.gateway, '/ui-config/reset', { method: 'POST' })
+
+// Historie aller früher generierten Oberflächen + eine davon wieder aktivieren.
+export const getUiVerlauf = () => request(base.gateway, '/ui-config/verlauf')
+
+export const aktiviereUi = (id) =>
+  request(base.gateway, `/ui-config/aktiviere/${id}`, { method: 'POST' })

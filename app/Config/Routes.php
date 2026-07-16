@@ -68,10 +68,12 @@ $routes->group('api', static function ($routes) {
     $routes->post('login',          'Api\Auth::login');
     $routes->get('services',        'Api\GenerateUi::katalog');
     $routes->post('generate-ui',    'Api\GenerateUi::index');
-    $routes->get('ui-config',       'Api\UiConfig::index');
-    $routes->post('ui-config',      'Api\UiConfig::create');
+    $routes->get('ui-config',        'Api\UiConfig::index');
+    $routes->post('ui-config',       'Api\UiConfig::create');
+    $routes->get('ui-config/verlauf', 'Api\UiConfig::verlauf');
+    $routes->post('ui-config/aktiviere/(:num)', 'Api\UiConfig::aktiviere/$1');
     $routes->post('ui-config/reset', 'Api\UiConfig::reset');
-    $routes->delete('ui-config',    'Api\UiConfig::reset');
+    $routes->delete('ui-config',     'Api\UiConfig::reset');
 });
 
 // Tic-Tac-Toe (aus früherer Aufgabe)

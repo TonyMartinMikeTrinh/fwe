@@ -64,4 +64,40 @@ class UiConfigModel extends Model
     {
         $this->builder()->where('is_active', 1)->update(['is_active' => 0]);
     }
+
+    /**
+     * Verlauf: alle gespeicherten Konfigurationen (neueste zuerst) mit kleiner
+     * Vorschau (Nav-Labels + Seitenzahl) für die Auswahl im Anpassen-Bereich.
+     */
+    public function verlauf(): array
+    {
+        return array_map(static function (array $row): array {
+            $nav = json_decode($row['navigation'] ?? '[]', true) ?: [];
+
+            return [
+                'id'         => (int) $row['id'],
+                'is_active'  => (bool) ((int) $row['is_active']),
+                'created_at' => $row['created_at'] ?? null,
+                'titel'      => array_values(array_filter(array_column($nav, 'label'))),
+                'seiten'     => count(json_decode($row['pages'] ?? '[]', true) ?: []),
+            ];
+        }, $this->orderBy('id', 'DESC')->findAll());
+    }
+
+    /**
+     * Eine frühere Konfiguration (per id) wieder aktiv setzen (Transaktion).
+     */
+    public function aktiviere(int $id): bool
+    {
+        if ($this->find($id) === null) {
+            return false;
+        }
+
+        $this->db->transStart();
+        $this->builder()->where('is_active', 1)->update(['is_active' => 0]);
+        $this->update($id, ['is_active' => 1]);
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
 }

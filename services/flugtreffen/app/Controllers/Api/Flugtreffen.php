@@ -27,6 +27,27 @@ class Flugtreffen extends BaseController
     }
 
     /**
+     * GET /api/gruppen — regionale Gruppen (Aggregation der Flugtreffen).
+     * Serverseitiges Pendant zur GruppenPage im Frontend, damit externe Apps
+     * die Gruppen-Ansicht als JSON bekommen.
+     */
+    public function gruppen()
+    {
+        $gruppen = [];
+
+        foreach ((new FlugtreffenModel())->mitTeilnehmerzahl() as $t) {
+            $region = $t['region'];
+            $gruppen[$region] ??= ['region' => $region, 'treffen' => 0, 'piloten' => 0];
+            $gruppen[$region]['treffen']++;
+            $gruppen[$region]['piloten'] += (int) ($t['teilnehmer_anzahl'] ?? 0);
+        }
+
+        ksort($gruppen);
+
+        return $this->respond(array_values($gruppen));
+    }
+
+    /**
      * GET /api/flugtreffen/(:num) — Detail inkl. Teilnehmerliste.
      */
     public function show($id = null)
